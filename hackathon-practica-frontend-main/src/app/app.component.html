@@ -1,0 +1,105 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Taskly, inicio">
+      <span class="brand-mark" aria-hidden="true">T</span>
+      <span>taskly</span>
+    </a>
+
+    <p class="nav-label">ESPACIO DE TRABAJO</p>
+    <nav aria-label="Navegación principal">
+      <a class="nav-link" href="#task-form">
+        <span class="nav-icon" aria-hidden="true">＋</span>
+        Nueva tarea
+      </a>
+      <button class="nav-link" [class.selected]="showActive" [attr.aria-pressed]="showActive" type="button" (click)="showActive = true; load()">
+        <span class="nav-icon" aria-hidden="true">✓</span>
+        Tareas activas
+      </button>
+      <button class="nav-link" [class.selected]="!showActive" [attr.aria-pressed]="!showActive" type="button" (click)="showActive = false; load()">
+        <span class="nav-icon" aria-hidden="true">↺</span>
+        Archivadas
+      </button>
+    </nav>
+
+    <div class="sidebar-note">
+      <span class="note-dot" aria-hidden="true"></span>
+      <span>Un paso a la vez.<br><strong>Vas muy bien.</strong></span>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">TU ESPACIO PERSONAL</p>
+        <h1>Organiza tus tareas</h1>
+        <p class="page-subtitle">Ideas claras, días más ligeros.</p>
+      </div>
+      <span class="header-mark" aria-hidden="true">✦</span>
+    </header>
+
+    @if (error) { <p class="error" role="alert">{{ error }}</p> }
+
+    <div class="content-grid">
+      <form id="task-form" class="card task-form" #form="ngForm" (ngSubmit)="save(form)">
+        <div class="card-heading">
+          <div class="heading-icon" aria-hidden="true">＋</div>
+          <div>
+            <h2>{{ editingId === null ? 'Crear una tarea' : 'Editar tarea' }}</h2>
+            <p>Un pequeño paso hace la diferencia.</p>
+          </div>
+        </div>
+
+        <label for="title">¿Qué necesitas hacer?</label>
+        <input id="title" name="title" [(ngModel)]="title" required maxlength="120" placeholder="Ej. Preparar presentación" #titleField="ngModel">
+        @if ((titleField.invalid || !title.trim()) && titleField.touched) { <small>Escribe un título válido.</small> }
+
+        <label for="description">Detalles <span class="optional">(opcional)</span></label>
+        <textarea id="description" name="description" [(ngModel)]="description" maxlength="300" rows="4" placeholder="Agrega una nota para recordar..."></textarea>
+
+        <div class="actions form-actions">
+          <button class="button button-primary" type="submit" [disabled]="form.invalid || !title.trim()">
+            {{ editingId === null ? 'Guardar tarea' : 'Guardar cambios' }}
+          </button>
+          @if (editingId !== null) { <button class="button button-quiet" type="button" (click)="clear(form)">Cancelar</button> }
+        </div>
+      </form>
+
+      <section class="card task-list">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TU LISTA</p>
+            <h2>{{ showActive ? 'Tareas activas' : 'Tareas archivadas' }}</h2>
+          </div>
+          <button class="button button-quiet export-button" type="button" (click)="downloadPdf()">Descargar PDF</button>
+        </div>
+
+        @if (tasks.length > 0) {
+          <p class="task-count">{{ tasks.length }} {{ tasks.length === 1 ? 'tarea' : 'tareas' }}</p>
+        }
+
+        <ul>
+          @for (task of tasks; track task.id) {
+            <li class="task-item">
+              <span class="task-check" [class.archived]="!task.active" aria-hidden="true">{{ task.active ? '' : '↺' }}</span>
+              <div class="task-copy">
+                <strong>{{ task.title }}</strong>
+                @if (task.description) { <p>{{ task.description }}</p> }
+                <span class="task-status">{{ task.active ? 'Activa' : 'Archivada' }}</span>
+              </div>
+              <div class="actions task-actions">
+                @if (task.active) { <button class="button button-quiet" type="button" (click)="edit(task)">Editar</button> }
+                <button class="button button-quiet" type="button" (click)="changeState(task)">{{ task.active ? 'Archivar' : 'Restaurar' }}</button>
+              </div>
+            </li>
+          } @empty {
+            <li class="empty-state">
+              <span class="empty-icon" aria-hidden="true">✦</span>
+              <strong>Tu lista está despejada</strong>
+              <span>{{ showActive ? 'Agrega una tarea y empieza cuando quieras.' : 'Aquí aparecerán las tareas que archives.' }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
